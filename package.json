@@ -1,0 +1,8 @@
+{
+  "name": "kdp-print-cost-calculator",
+  "version": "1.0.0",
+  "description": "Estimate Amazon KDP paperback printing cost, royalty and minimum list price per marketplace.",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test test/calc.test.js" }
+}

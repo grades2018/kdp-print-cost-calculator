@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDP Paperback Printing Cost and Royalty Calculator</title>
+<meta name="description" content="Free browser tool: estimate Amazon KDP paperback printing cost, royalty per sale and minimum list price by marketplace, ink, trim and page count.">
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3e6; --accent:#7a3cff; --bg:#fbfaf7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:880px; margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:1.7rem; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 22px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  label { display:block; font-weight:600; font-size:.92rem; margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-top:18px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:1.5rem; }
+  .stat span { color:var(--muted); font-size:.88rem; }
+  ul.warn { color:#a03a00; margin:12px 0 0; padding-left:20px; }
+  .err { color:#b00020; font-weight:600; }
+  small, .note { color:var(--muted); font-size:.86rem; }
+  .cta { background:#f4efff; border-color:#dccdfd; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>KDP Paperback Printing Cost and Royalty Calculator</h1>
+  <p class="lead">Estimate the Amazon KDP printing cost, your royalty per sale and the minimum list price for a paperback, by marketplace. Runs in your browser, nothing is uploaded.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label for="market">Marketplace</label><select id="market"></select></div>
+      <div><label for="ink">Ink and paper</label><select id="ink"></select></div>
+      <div><label for="trim">Trim size</label>
+        <select id="trim">
+          <option value="5x8">5 x 8 in (regular)</option>
+          <option value="5.25x8">5.25 x 8 in (regular)</option>
+          <option value="5.5x8.5">5.5 x 8.5 in (regular)</option>
+          <option value="6x9" selected>6 x 9 in (regular)</option>
+          <option value="6.14x9.21">6.14 x 9.21 in (large)</option>
+          <option value="7x10">7 x 10 in (large)</option>
+          <option value="8.5x11">8.5 x 11 in (large)</option>
+        </select></div>
+      <div><label for="pages">Page count</label><input id="pages" inputmode="numeric" value="300"></div>
+      <div><label for="price">List price (optional)</label><input id="price" inputmode="decimal" value="14.99"></div>
+    </div>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <p class="err" id="err" hidden></p>
+    <div class="results" id="results">
+      <div class="stat"><b id="rCost">-</b><span>printing cost per copy</span></div>
+      <div class="stat"><b id="rRoyalty">-</b><span id="rRateLabel">royalty per sale</span></div>
+      <div class="stat"><b id="rMin">-</b><span>minimum list price</span></div>
+      <div class="stat"><b id="rFormula">-</b><span>fixed + pages x per-page cost</span></div>
+    </div>
+    <ul class="warn" id="warn"></ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.1rem;margin-top:0">How it works</h2>
+    <p class="note">Printing cost = fixed cost + page count x per-page cost, using the tables on the KDP help page <a href="https://kdp.amazon.com/en_US/help/topic/G201834340">Paperback Printing Cost</a>. Short black ink books (up to 110 pages, 108 on Amazon.com.au), short groundwood books (up to 112 pages) and short premium color books (up to 40 pages) pay only a fixed cost. Large trim means wider than 6.12 in or taller than 9 in. Royalty = rate x list price - printing cost, where the rate is 50% or 60% depending on the list price band on the <a href="https://kdp.amazon.com/en_US/help/topic/G201834330">Paperback Royalty</a> page. Rates were checked on 2026-11-29 and can change, so confirm with KDP's own calculator before you publish. Expanded Distribution and hardcover are not covered.</p>
+  </div>
+
+  <div class="card cta">
+    <p style="margin:0"><b>Still need the manuscript?</b> <a href="https://www.imagineyourbook.com/">ImagineYourBook</a> plans and drafts a complete book from your idea (5,000 to 120,000 words, with a cover, exported as Word, EPUB or Markdown). $0 7-day trial with a card, then $24.99/month unless you cancel. <small>This free tool is made by the ImagineYourBook team.</small></p>
+  </div>
+  <p class="note">Open source on <a href="https://github.com/grades2018/kdp-print-cost-calculator">GitHub</a>. If this tool is useful to you, a star helps other writers find it. MIT license. Not affiliated with Amazon KDP.</p>
+</main>
+<script src="calc.js"></script>
+<script>
+(function () {
+  var K = window.KdpCalc, $ = function (id) { return document.getElementById(id); };
+  Object.keys(K.MARKETS).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = K.MARKETS[k].label; $("market").appendChild(o); });
+  Object.keys(K.INKS).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = K.INKS[k].label; $("ink").appendChild(o); });
+  function fmt(v, cur) { var d = cur === "JPY" ? 0 : 2; return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: 2 }) + " " + cur; }
+  function update() {
+    var dims = $("trim").value.split("x");
+    var r = K.calculate({ market: $("market").value, ink: $("ink").value, large: K.isLargeTrim(dims[0], dims[1]),
+      pages: $("pages").value, price: $("price").value.replace(",", ".") });
+    $("warn").innerHTML = "";
+    if (!r.ok) { $("err").hidden = false; $("err").textContent = r.error; $("results").style.opacity = .35; return; }
+    $("err").hidden = true; $("results").style.opacity = 1;
+    $("rCost").textContent = fmt(r.printingCost, r.currency);
+    $("rMin").textContent = fmt(r.minListPrice, r.currency);
+    $("rFormula").textContent = r.fixed + " + " + (r.perPage ? $("pages").value + " x " + r.perPage : "0");
+    if (r.royalty !== undefined) { $("rRoyalty").textContent = fmt(r.royalty, r.currency); $("rRateLabel").textContent = "royalty per sale (" + Math.round(r.rate * 100) + "% rate)"; }
+    else { $("rRoyalty").textContent = "-"; $("rRateLabel").textContent = "royalty per sale (enter a list price)"; }
+    r.warnings.forEach(function (w) { var li = document.createElement("li"); li.textContent = w; $("warn").appendChild(li); });
+  }
+  ["market","ink","trim","pages","price"].forEach(function (id) { $(id).addEventListener("input", update); $(id).addEventListener("change", update); });
+  update();
+})();
+</script>
+</body>
+</html>
