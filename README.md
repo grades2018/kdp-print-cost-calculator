@@ -40,6 +40,7 @@ If this tool is useful to you, a star helps other writers find it.
 
 ## See also
 
+- [KDP Metadata Checker](https://github.com/grades2018/kdp-metadata-checker): check title, keywords and description against KDP rules
 - [Book Page Count and KDP Spine Estimator](https://github.com/grades2018/book-page-count-estimator)
 - [Awesome KDP AI Tools](https://github.com/grades2018/awesome-kdp-ai-tools)
 - [Awesome Lists for Writers](https://github.com/grades2018/awesome-lists-for-writers)
